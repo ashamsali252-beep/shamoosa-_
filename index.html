@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>شموسة - ألعاب وأسئلة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #FDF3B0;
+      --card-bg: transparent;
+      --card-border: #C9C2A8;
+      --btn-bg: #FFFCE6;
+      --btn-hover: #FFF8CC;
+      --text-main: #1A1A1A;
+      --text-sub: #3A382E;
+      --accent-sun: #F4B400;
+      --success: #2E7D32;
+      --danger: #C62828;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      padding: 16px 14px 76px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* الهيدر العلوي */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .welcome-box {
+      text-align: right;
+    }
+
+    .welcome-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.35;
+      color: var(--text-main);
+    }
+
+    .player-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      padding: 2px 9px;
+      border-radius: 12px;
+      color: var(--text-sub);
+    }
+
+    .points-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      padding: 5px 11px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .points-pill:active {
+      transform: scale(0.95);
+    }
+
+    .sun-icon {
+      font-size: 15px;
+      animation: spinSlow 10s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* الشاشات */
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* شبكة الأقسام الرئيسية */
+    .columns-header {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .col-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 12px;
+      align-items: stretch;
+    }
+
+    .card-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .game-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 20px;
+      padding: 14px 10px;
+      min-height: 126px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      transition: transform 0.18s, background 0.18s;
+      cursor: pointer;
+    }
+
+    .game-card:hover {
+      background: rgba(255, 252, 230, 0.45);
+    }
+
+    .game-card:active {
+      transform: scale(0.97);
+    }
+
+    .card-text {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text-main);
+    }
+
+    .card-points {
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-top: 3px;
+      color: var(--text-main);
+    }
+
+    .start-btn {
+      background: var(--btn-bg);
+      border: 1px solid rgba(201, 194, 168, 0.7);
+      border-radius: 14px;
+      padding: 7px 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+      transition: all 0.15s;
+    }
+
+    .start-btn:hover {
+      background: var(--btn-hover);
+    }
+
+    .start-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* الشريط السفلي */
+    .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 412px;
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      display: flex;
+      justify-content: space-around;
+      padding: 7px 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      z-index: 50;
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-sub);
+      padding: 4px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .nav-item.active {
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+    }
+
+    /* شاشات الألعاب الداخلية */
+    .sub-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .back-btn {
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 4px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .sub-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .panel-box {
+      border: 1.5px solid var(--card-border);
+      border-radius: 20px;
+      padding: 14px;
+      background: rgba(255, 252, 230, 0.35);
+      margin-bottom: 12px;
+    }
+
+    /* لعبة السرعة والتركيز */
+    .speed-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .speed-arena {
+      width: 100%;
+      height: 250px;
+      border: 1.5px solid var(--card-border);
+      border-radius: 18px;
+      background: var(--btn-bg);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .target-item {
+      position: absolute;
+      font-size: 28px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s;
+      animation: popIn 0.2s ease;
+    }
+
+    .target-item:active {
+      transform: scale(1.25);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.3); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* لعبة X-O */
+    .mode-switch {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: var(--btn-bg);
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--text-main);
+      color: var(--btn-bg);
+    }
+
+    .xo-board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 250px;
+      margin: 0 auto 12px;
+    }
+
+    .xo-cell {
+      aspect-ratio: 1;
+      background: var(--btn-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 16px;
+      font-size: 28px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .xo-status {
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    /* الأسئلة */
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.5;
+      text-align: center;
+      margin-bottom: 14px;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-btn {
+      background: var(--btn-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: right;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--text-main);
+    }
+
+    .option-btn.correct {
+      background: #DDF3DF;
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .option-btn.wrong {
+      background: #FADBD8;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* تحدي الأصدقاء */
+    .turn-banner {
+      text-align: center;
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 7px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .scores-row {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    /* متجر النقاط */
+    .shop-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .shop-item {
+      border: 1.5px solid var(--card-border);
+      border-radius: 16px;
+      padding: 10px;
+      background: var(--btn-bg);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .shop-icon {
+      font-size: 24px;
+    }
+
+    .shop-name {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .shop-cost {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    /* إشعار النقاط */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--text-main);
+      color: var(--btn-bg);
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 800;
+      z-index: 100;
+      transition: transform 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast">+30 نقطة! ☀️</div>
+
+  <div class="app-container">
+    <!-- الهيدر -->
+    <header class="header">
+      <div class="welcome-box">
+        <div class="welcome-title">اهلاً بك في<br>"شموسة"</div>
+        <div class="player-badge" id="activeBadge">☀️ مبتدئ شموسة</div>
+      </div>
+      <div class="points-pill" onclick="switchTab('points')">
+        <span>نقاطي: <span id="pointsDisplay">120</span></span>
+        <span class="sun-icon">☀️</span>
+      </div>
+    </header>
+
+    <!-- الشاشة الرئيسية -->
+    <main id="screen-home" class="screen active">
+      <div class="columns-header">
+        <div class="col-title">الألعاب</div>
+        <div class="col-title">اسئلة</div>
+      </div>
+
+      <div class="cards-grid">
+        <!-- العمود الأيمن: الألعاب -->
+        <div class="card-wrapper">
+          <div class="game-card" onclick="openGame('speed')">
+            <div class="card-text">سرعة وتركيز وتخمين ممتع</div>
+            <div class="card-points">(+30 نقطة)</div>
+          </div>
+          <button class="start-btn" onclick="openGame('speed')">ابدأ الآن</button>
+        </div>
+
+        <!-- العمود الأيسر: اسئلة -->
+        <div class="card-wrapper">
+          <div class="game-card" onclick="openGame('quiz')">
+            <div class="card-text">تحدي اليوم:<br>أسئلة سريعة</div>
+            <div class="card-points">(+30 نقطة)</div>
+          </div>
+          <button class="start-btn" onclick="openGame('quiz')">ابدأ الآن</button>
+        </div>
+
+        <!-- الصف الثاني يمين -->
+        <div class="card-wrapper">
+          <div class="game-card" onclick="openGame('xo')">
+            <div class="card-text">ألعاب فردية وزوجية</div>
+            <div class="card-points">(+30 نقطة)</div>
+          </div>
+          <button class="start-btn" onclick="openGame('xo')">ابدأ الآن</button>
+        </div>
+
+        <!-- الصف الثاني يسار -->
+        <div class="card-wrapper">
+          <div class="game-card" onclick="openGame('friends')">
+            <div class="card-text">اسئلة مع اصدقائك</div>
+            <div class="card-points">(+30 نقطة)</div>
+          </div>
+          <button class="start-btn" onclick="openGame('friends')">ابدأ الآن</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- شاشة لعبة السرعة والتركيز -->
+    <section id="screen-speed" class="screen">
+      <div class="sub-header">
+        <span class="sub-title">⚡ سرعة وتركيز</span>
+        <button class="back-btn" onclick="goHome()">رجوع</button>
+      </div>
+      <div class="panel-box">
+        <div class="speed-stats">
+          <span>الوقت: <span id="speedTime">15</span> ث</span>
+          <span>النتيجة: <span id="speedScore">0</span> / 10</span>
+        </div>
+        <div class="speed-arena" id="speedArena">
+          <div style="height:100%; display:flex; align-items:center; justify-content:center; text-align:center; padding:16px; font-size:13px; font-weight:700;">
+            اضغط على الشموس ☀️ والنجوم ⭐ بسرعة وتجنب القنابل 💣!<br>اجمع 10 نقاط لتربح +30 نقطة!
+          </div>
+        </div>
+        <button class="start-btn" style="width:100%;" id="speedStartBtn" onclick="startSpeedGame()">ابدأ التحدي الآن</button>
+      </div>
+    </section>
+
+    <!-- شاشة لعبة X-O -->
+    <section id="screen-xo" class="screen">
+      <div class="sub-header">
+        <span class="sub-title">🎮 ألعاب فردية وزوجية</span>
+        <button class="back-btn" onclick="goHome()">رجوع</button>
+      </div>
+      <div class="panel-box">
+        <div class="mode-switch">
+          <button class="mode-btn active" id="modeBot" onclick="setXoMode('bot')">فردي (ضد الذكاء)</button>
+          <button class="mode-btn" id="mode2P" onclick="setXoMode('2p')">زوجي (لاعبين)</button>
+        </div>
+        <div class="xo-status" id="xoStatus">دور اللاعب: ☀️ (X)</div>
+        <div class="xo-board" id="xoBoard"></div>
+        <button class="start-btn" style="width:100%;" onclick="resetXo()">إعادة اللعب</button>
+      </div>
+    </section>
+
+    <!-- شاشة تحدي اليوم (أسئلة سريعة) -->
+    <section id="screen-quiz" class="screen">
+      <div class="sub-header">
+        <span class="sub-title">🧠 تحدي اليوم</span>
+        <button class="back-btn" onclick="goHome()">رجوع</button>
+      </div>
+      <div class="panel-box">
+        <div class="quiz-meta">
+          <span>السؤال: <span id="qIndex">1</span> / 3</span>
+          <span>الوقت: <span id="qTimer">15</span> ث</span>
+        </div>
+        <div class="question-text" id="qText">جاري التحميل...</div>
+        <div class="options-list" id="qOptions"></div>
+      </div>
+    </section>
+
+    <!-- شاشة أسئلة مع أصدقائك -->
+    <section id="screen-friends" class="screen">
+      <div class="sub-header">
+        <span class="sub-title">👥 أسئلة مع أصدقائك</span>
+        <button class="back-btn" onclick="goHome()">رجوع</button>
+      </div>
+      <div class="panel-box">
+        <div class="scores-row">
+          <span>اللاعب 1 (☀️): <span id="p1Score">0</span></span>
+          <span>اللاعب 2 (🌙): <span id="p2Score">0</span></span>
+        </div>
+        <div class="turn-banner" id="friendTurn">دور اللاعب 1 (☀️)</div>
+        <div class="question-text" id="fqText">سؤال التحدي</div>
+        <div class="options-list" id="fqOptions"></div>
+      </div>
+    </section>
+
+    <!-- شاشة النقاط والمتجر -->
+    <section id="screen-points" class="screen">
+      <div class="sub-header">
+        <span class="sub-title">☀️ متجر النقاط والألقاب</span>
+        <button class="back-btn" onclick="goHome()">رجوع</button>
+      </div>
+      <div class="panel-box">
+        <div style="text-align:center; font-size:13px; font-weight:700; margin-bottom:10px;">
+          استبدل نقاطك بألقاب مميزة تظهر في حسابك!
+        </div>
+        <div class="shop-grid" id="shopGrid"></div>
+      </div>
+    </section>
+
+    <!-- الشريط السفلي -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" id="nav-games" onclick="switchTab('games')">ألعاب</button>
+      <button class="nav-item" id="nav-quiz" onclick="switchTab('quiz')">اسئلة</button>
+      <button class="nav-item" id="nav-points" onclick="switchTab('points')">نقاط</button>
+    </nav>
+  </div>
+
+  <script>
+    // الصوت التفاعلي الخفيف
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, type = 'sine', duration = 0.12) {
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    // إدارة النقاط والألقاب
+    let points = parseInt(localStorage.getItem('shamoosa_points')) || 120;
+    let currentBadge = localStorage.getItem('shamoosa_badge') || '☀️ مبتدئ شموسة';
+    let ownedBadges = JSON.parse(localStorage.getItem('shamoosa_owned')) || ['☀️ مبتدئ شموسة'];
+
+    function updatePointsUI() {
+      document.getElementById('pointsDisplay').textContent = points;
+      document.getElementById('activeBadge').textContent = currentBadge;
+      localStorage.setItem('shamoosa_points', points);
+      localStorage.setItem('shamoosa_badge', currentBadge);
+      localStorage.setItem('shamoosa_owned', JSON.stringify(ownedBadges));
+    }
+
+    function addPoints(amount, msg) {
+      points += amount;
+      updatePointsUI();
+      playTone(620, 'triangle', 0.25);
+      showToast(msg || `+${amount} نقطة! ☀️`);
+    }
+
+    function showToast(text) {
+      const t = document.getElementById('toast');
+      t.textContent = text;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // التنقل بين الشاشات
+    function hideAllScreens() {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      clearInterval(speedInterval);
+      clearInterval(spawnInterval);
+      clearInterval(quizTimerInterval);
+    }
+
+    function goHome() {
+      hideAllScreens();
+      document.getElementById('screen-home').classList.add('active');
+      updateNav('games');
+    }
+
+    function switchTab(tab) {
+      playTone(440, 'sine', 0.08);
+      updateNav(tab);
+      if (tab === 'games') {
+        goHome();
+      } else if (tab === 'quiz') {
+        openGame('quiz');
+      } else if (tab === 'points') {
+        hideAllScreens();
+        renderShop();
+        document.getElementById('screen-points').classList.add('active');
+      }
+    }
+
+    function updateNav(tab) {
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      const el = document.getElementById('nav-' + tab);
+      if (el) el.classList.add('active');
+    }
+
+    function openGame(type) {
+      playTone(480, 'sine', 0.08);
+      hideAllScreens();
+      if (type === 'speed') {
+        document.getElementById('screen-speed').classList.add('active');
+      } else if (type === 'xo') {
+        document.getElementById('screen-xo').classList.add('active');
+        resetXo();
+      } else if (type === 'quiz') {
+        updateNav('quiz');
+        document.getElementById('screen-quiz').classList.add('active');
+        startDailyQuiz();
+      } else if (type === 'friends') {
+        document.getElementById('screen-friends').classList.add('active');
+        startFriendsQuiz();
+      }
+    }
+
+    // 1. لعبة السرعة والتركيز
+    let speedScore = 0, speedTime = 15, speedInterval, spawnInterval;
+    function startSpeedGame() {
+      speedScore = 0;
+      speedTime = 15;
+      document.getElementById('speedScore').textContent = speedScore;
+      document.getElementById('speedTime').textContent = speedTime;
+      document.getElementById('speedStartBtn').style.display = 'none';
+      const arena = document.getElementById('speedArena');
+      arena.innerHTML = '';
+
+      clearInterval(speedInterval);
+      clearInterval(spawnInterval);
+
+      speedInterval = setInterval(() => {
+        speedTime--;
+        document.getElementById('speedTime').textContent = speedTime;
+        if (speedTime <= 0) endSpeedGame();
+      }, 1000);
+
+      spawnInterval = setInterval(spawnTarget, 650);
+      spawnTarget();
+    }
+
+    function spawnTarget() {
+      const arena = document.getElementById('speedArena');
+      const item = document.createElement('div');
+      item.className = 'target-item';
+      const rand = Math.random();
+      let type = 'sun';
+      if (rand < 0.55) { item.textContent = '☀️'; type = 'sun'; }
+      else if (rand < 0.82) { item.textContent = '⭐'; type = 'star'; }
+      else { item.textContent = '💣'; type = 'bomb'; }
+
+      const maxX = arena.clientWidth - 42;
+      const maxY = arena.clientHeight - 42;
+      item.style.left = Math.max(8, Math.floor(Math.random() * maxX)) + 'px';
+      item.style.top = Math.max(8, Math.floor(Math.random() * maxY)) + 'px';
+
+      item.onclick = () => {
+        if (type === 'bomb') {
+          playTone(180, 'sawtooth', 0.2);
+          speedScore = Math.max(0, speedScore - 2);
+        } else {
+          playTone(600, 'sine', 0.08);
+          speedScore += (type === 'sun' ? 2 : 1);
+        }
+        document.getElementById('speedScore').textContent = speedScore;
+        item.remove();
+        if (speedScore >= 10) endSpeedGame(true);
+      };
+
+      arena.appendChild(item);
+      setTimeout(() => { if (item.parentNode) item.remove(); }, 1100);
+    }
+
+    function endSpeedGame(won = false) {
+      clearInterval(speedInterval);
+      clearInterval(spawnInterval);
+      const arena = document.getElementById('speedArena');
+      const btn = document.getElementById('speedStartBtn');
+      btn.style.display = 'block';
+      btn.textContent = 'العب مرة ثانية';
+
+      if (won || speedScore >= 10) {
+        arena.innerHTML = `<div style="height:100%; display:flex; align-items:center; justify-content:center; text-align:center; font-size:15px; font-weight:800; color:var(--success);">🎉 بطل! جمعت ${speedScore} وحصلت على +30 نقطة!</div>`;
+        addPoints(30);
+      } else {
+        arena.innerHTML = `<div style="height:100%; display:flex; align-items:center; justify-content:center; text-align:center; font-size:14px; font-weight:800;">انتهى الوقت! جمعت ${speedScore} من 10.<br>حاول مرة ثانية!</div>`;
+      }
+    }
+
+    // 2. لعبة X-O فردية وزوجية
+    let xoBoard = Array(9).fill('');
+    let xoTurn = '☀️';
+    let xoMode = 'bot';
+    let xoActive = true;
+
+    function setXoMode(mode) {
+      xoMode = mode;
+      document.getElementById('modeBot').classList.toggle('active', mode === 'bot');
+      document.getElementById('mode2P').classList.toggle('active', mode === '2p');
+      resetXo();
+    }
+
+    function resetXo() {
+      xoBoard = Array(9).fill('');
+      xoTurn = '☀️';
+      xoActive = true;
+      document.getElementById('xoStatus').textContent = 'دور اللاعب: ☀️';
+      renderXo();
+    }
+
+    function renderXo() {
+      const boardEl = document.getElementById('xoBoard');
+      boardEl.innerHTML = '';
+      xoBoard.forEach((cell, idx) => {
+        const div = document.createElement('div');
+        div.className = 'xo-cell';
+        div.textContent = cell;
+        div.onclick = () => handleXoClick(idx);
+        boardEl.appendChild(div);
+      });
+    }
+
+    function handleXoClick(idx) {
+      if (!xoActive || xoBoard[idx] !== '') return;
+      xoBoard[idx] = xoTurn;
+      playTone(500, 'sine', 0.08);
+      renderXo();
+
+      if (checkXoWin(xoTurn)) {
+        xoActive = false;
+        document.getElementById('xoStatus').textContent = `🎉 فاز اللاعب ${xoTurn}! (+30 نقطة)`;
+        if (xoMode === '2p' || xoTurn === '☀️') addPoints(30);
+        return;
+      }
+
+      if (!xoBoard.includes('')) {
+        xoActive = false;
+        document.getElementById('xoStatus').textContent = '🤝 تعادل! جرب مرة ثانية';
+        return;
+      }
+
+      xoTurn = xoTurn === '☀️' ? '🌙' : '☀️';
+      document.getElementById('xoStatus').textContent = `دور اللاعب: ${xoTurn}`;
+
+      if (xoMode === 'bot' && xoTurn === '🌙' && xoActive) {
+        setTimeout(botXoMove, 350);
+      }
+    }
+
+    function botXoMove() {
+      const empty = xoBoard.map((v, i) => v === '' ? i : null).filter(v => v !== null);
+      if (empty.length === 0) return;
+      const move = empty[Math.floor(Math.random() * empty.length)];
+      handleXoClick(move);
+    }
+
+    function checkXoWin(player) {
+      const wins = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+      ];
+      return wins.some(comb => comb.every(i => xoBoard[i] === player));
+    }
+
+    // 3. بنك الأسئلة (تحدي اليوم)
+    const questionsBank = [
+      { q: 'ما هو أسرع حيوان بري في العالم؟', opts: ['الفهد', 'الأسد', 'الغزال'], ans: 0 },
+      { q: 'كم عدد ألوان قوس قزح؟', opts: ['5 ألوان', '7 ألوان', '9 ألوان'], ans: 1 },
+      { q: 'ما هو أكبر كوكب في المجموعة الشمسية؟', opts: ['الأرض', 'زحل', 'المشتري'], ans: 2 },
+      { q: 'ما هو العنصر الأساسي في الشمس؟', opts: ['الهيدروجين', 'الأكسجين', 'الحديد'], ans: 0 },
+      { q: 'كم عدد قارات العالم؟', opts: ['5 قارات', '6 قارات', '7 قارات'], ans: 2 },
+      { q: 'ما هو الطائر الذي يستطيع الطيران للخلف؟', opts: ['النسر', 'الطنان', 'الببغاء'], ans: 1 }
+    ];
+
+    let quizList = [], qStep = 0, qCorrect = 0, qTimer = 15, quizTimerInterval;
+
+    function startDailyQuiz() {
+      quizList = [...questionsBank].sort(() => 0.5 - Math.random()).slice(0, 3);
+      qStep = 0;
+      qCorrect = 0;
+      loadQuizStep();
+    }
+
+    function loadQuizStep() {
+      clearInterval(quizTimerInterval);
+      if (qStep >= quizList.length) {
+        document.getElementById('qText').innerHTML = `انتهى التحدي! أجبت على ${qCorrect} من 3 بشكل صحيح 🌟`;
+        document.getElementById('qOptions').innerHTML = `<button class="start-btn" onclick="startDailyQuiz()">تحدي جديد</button>`;
+        if (qCorrect >= 2) addPoints(30);
+        return;
+      }
+
+      qTimer = 15;
+      document.getElementById('qIndex').textContent = qStep + 1;
+      document.getElementById('qTimer').textContent = qTimer;
+
+      const item = quizList[qStep];
+      document.getElementById('qText').textContent = item.q;
+      const optsEl = document.getElementById('qOptions');
+      optsEl.innerHTML = '';
+
+      item.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = opt;
+        btn.onclick = () => selectQuizOpt(i, btn);
+        optsEl.appendChild(btn);
+      });
+
+      quizTimerInterval = setInterval(() => {
+        qTimer--;
+        document.getElementById('qTimer').textContent = qTimer;
+        if (qTimer <= 0) {
+          clearInterval(quizTimerInterval);
+          qStep++;
+          loadQuizStep();
+        }
+      }, 1000);
+    }
+
+    function selectQuizOpt(idx, btn) {
+      clearInterval(quizTimerInterval);
+      const correctIdx = quizList[qStep].ans;
+      const allBtns = document.querySelectorAll('#qOptions .option-btn');
+      allBtns.forEach(b => b.disabled = true);
+
+      if (idx === correctIdx) {
+        btn.classList.add('correct');
+        qCorrect++;
+        playTone(620, 'sine', 0.15);
+      } else {
+        btn.classList.add('wrong');
+        allBtns[correctIdx].classList.add('correct');
+        playTone(220, 'sawtooth', 0.15);
+      }
+
+      setTimeout(() => {
+        qStep++;
+        loadQuizStep();
+      }, 900);
+    }
+
+    // 4. أسئلة مع أصدقائك (تحدي زوجي)
+    let fList = [], fStep = 0, p1Score = 0, p2Score = 0;
+
+    function startFriendsQuiz() {
+      fList = [...questionsBank].sort(() => 0.5 - Math.random()).slice(0, 4);
+      fStep = 0;
+      p1Score = 0;
+      p2Score = 0;
+      document.getElementById('p1Score').textContent = 0;
+      document.getElementById('p2Score').textContent = 0;
+      loadFriendStep();
+    }
+
+    function loadFriendStep() {
+      if (fStep >= fList.length) {
+        let winner = p1Score > p2Score ? 'فاز اللاعب 1 (☀️)!' : (p2Score > p1Score ? 'فاز اللاعب 2 (🌙)!' : 'تعادل رائع بين الصديقين!');
+        document.getElementById('friendTurn').textContent = 'انتهت المنافسة 🎉';
+        document.getElementById('fqText').textContent = `${winner} (+30 نقطة)`;
+        document.getElementById('fqOptions').innerHTML = `<button class="start-btn" onclick="startFriendsQuiz()">العبوا مرة ثانية</button>`;
+        addPoints(30);
+        return;
+      }
+
+      const isP1 = fStep % 2 === 0;
+      document.getElementById('friendTurn').textContent = isP1 ? 'دور اللاعب 1 (☀️)' : 'دور اللاعب 2 (🌙)';
+      const item = fList[fStep];
+      document.getElementById('fqText').textContent = item.q;
+      const optsEl = document.getElementById('fqOptions');
+      optsEl.innerHTML = '';
+
+      item.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          const all = document.querySelectorAll('#fqOptions .option-btn');
+          all.forEach(b => b.disabled = true);
+          if (i === item.ans) {
+            btn.classList.add('correct');
+            playTone(620, 'sine', 0.15);
+            if (isP1) { p1Score++; document.getElementById('p1Score').textContent = p1Score; }
+            else { p2Score++; document.getElementById('p2Score').textContent = p2Score; }
+          } else {
+            btn.classList.add('wrong');
+            all[item.ans].classList.add('correct');
+            playTone(220, 'sawtooth', 0.15);
+          }
+          setTimeout(() => { fStep++; loadFriendStep(); }, 900);
+        };
+        optsEl.appendChild(btn);
+      });
+    }
+
+    // 5. متجر النقاط
+    const badgesShop = [
+      { id: '☀️ مبتدئ شموسة', icon: '☀️', name: 'مبتدئ شموسة', cost: 0 },
+      { id: '⚡ البرق السريع', icon: '⚡', name: 'البرق السريع', cost: 150 },
+      { id: '🧠 عبقري الأسئلة', icon: '🧠', name: 'عبقري الأسئلة', cost: 200 },
+      { id: '👑 ملك شموسة', icon: '👑', name: 'ملك شموسة', cost: 300 }
+    ];
+
+    function renderShop() {
+      const grid = document.getElementById('shopGrid');
+      grid.innerHTML = '';
+      badgesShop.forEach(b => {
+        const owned = ownedBadges.includes(b.id);
+        const equipped = currentBadge === b.id;
+        const card = document.createElement('div');
+        card.className = 'shop-item';
+        card.innerHTML = `
+          <div class="shop-icon">${b.icon}</div>
+          <div class="shop-name">${b.name}</div>
+          <div class="shop-cost">${owned ? 'مملوك' : b.cost + ' نقطة'}</div>
+          <button class="start-btn" style="font-size:12px; padding:5px;" onclick="buyOrEquip('${b.id}', ${b.cost})">
+            ${equipped ? 'مُفعّل ✓' : (owned ? 'تفعيل' : 'شراء')}
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function buyOrEquip(id, cost) {
+      if (ownedBadges.includes(id)) {
+        currentBadge = id;
+        updatePointsUI();
+        renderShop();
+        showToast('تم تفعيل اللقب!');
+      } else if (points >= cost) {
+        points -= cost;
+        ownedBadges.push(id);
+        currentBadge = id;
+        updatePointsUI();
+        renderShop();
+        playTone(700, 'triangle', 0.25);
+        showToast('مبروك اللقب الجديد! 🎉');
+      } else {
+        playTone(200, 'sawtooth', 0.15);
+        showToast('نقاطك غير كافية حالياً!');
+      }
+    }
+
+    updatePointsUI();
+  </script>
+</body>
+</html>
